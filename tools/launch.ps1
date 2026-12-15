@@ -8,7 +8,9 @@ function Test-Up {
 }
 
 if (-not (Test-Up)) {
-  $node = (Get-Command node -ErrorAction SilentlyContinue).Source
+  # Installed/portable builds ship their own Node.js in runtime\; a git clone uses the system one.
+  $node = Join-Path $root 'runtime\node.exe'
+  if (-not (Test-Path $node)) { $node = (Get-Command node -ErrorAction SilentlyContinue).Source }
   if (-not $node) { $node = "$env:ProgramFiles\nodejs\node.exe" }
   $logDir = Join-Path $env:APPDATA 'RGB Dashboard'; New-Item -ItemType Directory -Force $logDir | Out-Null
   Start-Process -FilePath $node -ArgumentList "`"$root\src\server.js`"", '--port', $Port -WorkingDirectory $root -WindowStyle Hidden `

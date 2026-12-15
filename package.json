@@ -10,7 +10,9 @@
     "start": "node src/server.js",
     "sim": "node sim/openrgb-sim.js",
     "dev": "node tools/dev.js",
-    "test": "node --test \"test/*.test.js\""
+    "test": "node --test \"test/*.test.js\"",
+    "build": "node tools/build.js",
+    "screenshots": "node tools/screenshots.js"
   },
   "keywords": ["rgb", "argb", "openrgb", "dashboard", "led", "aura", "fans"],
   "dependencies": {

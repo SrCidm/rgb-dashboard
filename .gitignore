@@ -1,0 +1,8 @@
+node_modules/
+*.log
+# per-user configuration (stored in the user data folder by default; these cover RGB_DASHBOARD_DATA=.)
+state.json
+presets.json
+data/
+.env
+dist/

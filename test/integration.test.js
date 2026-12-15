@@ -57,8 +57,21 @@ test('dashboard drives any device the user maps, and leaves the rest alone', asy
   await http('POST', '/api/outputs', { id: out.id, own: { enabled: true, mode: 'static', color: '#0000ff' } });
   assert.ok(await until(() => s.devices[0].colors[1].every(c => c[2] === 255 && c[0] === 0)), 'own effect: blue');
 
-  // 7. config is persisted in the data folder
+  // 7. outputs can be reordered (order drives the preview and effects like comet/venezuela)
+  const ram = devices.find(d => d.type === 'Memoria RAM');
+  const out2 = await http('POST', '/api/outputs', { deviceKey: ram.key, zone: 0, name: 'RAM 1', enabled: true });
+  assert.strictEqual(out2.leds, 12, 'fixed zone takes its LED count from the device');
+  const ordered = await http('POST', '/api/outputs/order', { ids: [out2.id, out.id] });
+  assert.deepStrictEqual(ordered.map(o => o.id), [out2.id, out.id]);
+
+  // 8. first-run flag for the welcome wizard
+  assert.strictEqual((await http('GET', '/api/status')).setupDone, false);
+  await http('POST', '/api/setup/done', { done: true });
+  assert.strictEqual((await http('GET', '/api/status')).setupDone, true);
+
+  // 9. config is persisted in the data folder
   await wait(500);
   const saved = JSON.parse(fs.readFileSync(path.join(data, 'state.json'), 'utf8'));
-  assert.strictEqual(saved.outputs[0].leds, 18);
+  assert.strictEqual(saved.outputs.find(o => o.id === out.id).leds, 18);
+  assert.strictEqual(saved.setupDone, true);
 });

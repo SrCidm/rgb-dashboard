@@ -66,31 +66,42 @@ document.addEventListener('rgb:mode', () => {
   if (panel && !reduce()) gsap.fromTo(panel, { y: 22, autoAlpha: 0, filter: 'blur(8px)' }, { y: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 0.8, clearProps: 'filter,transform' });
 });
 
-// presets: drag the grip to reorder (Draggable + Flip)
-let draggables = [];
-function setupPresetDrag() {
-  draggables.forEach(d => d.kill()); draggables = [];
-  const grid = $('#presets'); if (!grid) return;
-  const cards = $$('.preset', grid);
-  cards.forEach(card => {
-    const grip = $('.grip', card); if (!grip) return;
-    let target = null;
-    draggables.push(Draggable.create(card, {
-      trigger: grip, type: 'x,y', zIndexBoost: true,
-      onPress() { gsap.to(card, { scale: 1.06, duration: 0.3, ease: 'power2.out' }); },
-      onDrag() { target = null; for (const o of cards) { if (o === card) continue; const hit = this.hitTest(o, '45%'); o.classList.toggle('drop-target', hit); if (hit) target = o; } },
-      onRelease() {
-        cards.forEach(c => c.classList.remove('drop-target'));
-        if (!target) { gsap.to(card, { x: 0, y: 0, scale: 1, duration: 0.7, ease: 'elastic.out(1, 0.5)' }); return; }
-        const st = Flip.getState(cards), all = $$('.preset', grid);
-        if (all.indexOf(card) < all.indexOf(target)) target.after(card); else target.before(card);
-        gsap.set(card, { x: 0, y: 0, scale: 1 });
-        Flip.from(st, { duration: 0.6, ease: 'power3.inOut' });
-        fetch('/api/presets/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ names: $$('.preset', grid).map(c => c.dataset.name) }) })
-          .then(r => r.json()).then(list => setTimeout(() => window.loadPresets && window.loadPresets(list, true), 650));
-      },
-    })[0]);
-  });
+// drag the grip to reorder (Draggable + Flip) — used for presets and for outputs
+function makeSortable(containerSel, itemSel, type, onOrder) {
+  let draggables = [];
+  return function setup() {
+    draggables.forEach(d => d.kill()); draggables = [];
+    const box = $(containerSel); if (!box) return;
+    const items = $$(itemSel, box);
+    items.forEach(item => {
+      const grip = $('.grip', item); if (!grip) return;
+      let target = null;
+      draggables.push(Draggable.create(item, {
+        trigger: grip, type, zIndexBoost: true,
+        onPress() { gsap.to(item, { scale: 1.04, duration: 0.3, ease: 'power2.out' }); },
+        onDrag() { target = null; for (const o of items) { if (o === item) continue; const hit = this.hitTest(o, '45%'); o.classList.toggle('drop-target', hit); if (hit) target = o; } },
+        onRelease() {
+          items.forEach(c => c.classList.remove('drop-target'));
+          if (!target) { gsap.to(item, { x: 0, y: 0, scale: 1, duration: 0.7, ease: 'elastic.out(1, 0.5)' }); return; }
+          const st = Flip.getState(items), all = $$(itemSel, box);
+          if (all.indexOf(item) < all.indexOf(target)) target.after(item); else target.before(item);
+          gsap.set(item, { x: 0, y: 0, scale: 1 });
+          Flip.from(st, { duration: 0.6, ease: 'power3.inOut', onComplete: () => onOrder($$(itemSel, box)) });
+        },
+      })[0]);
+    });
+  };
 }
+const setupPresetDrag = makeSortable('#presets', '.preset', 'x,y', (cards) =>
+  fetch('/api/presets/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ names: cards.map(c => c.dataset.name) }) })
+    .then(r => r.json()).then(list => window.loadPresets && window.loadPresets(list, true)));
+const setupOutputDrag = makeSortable('#outOrder', '.order-item', 'y', (rows) => window.saveOutputOrder && window.saveOutputOrder(rows.map(r => r.dataset.id)));
 document.addEventListener('rgb:presets', setupPresetDrag);
+document.addEventListener('rgb:order', setupOutputDrag);
 setupPresetDrag();
+
+// welcome wizard: glass box pops in
+document.addEventListener('rgb:wizard', () => {
+  if (reduce()) return;
+  gsap.fromTo('#wizard .wbox', { autoAlpha: 0, y: 40, scale: 0.94, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: 0.9, ease: 'expo.out', clearProps: 'filter,transform' });
+});

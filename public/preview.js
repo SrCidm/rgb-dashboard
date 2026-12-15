@@ -31,10 +31,16 @@
     // fans/blocks share a grid; strips get full-width rows at the bottom of the area
     const cells = outputs.filter(o => o.kind !== 'strip'), strips = outputs.filter(o => o.kind === 'strip');
     const stripH = Math.min(46, r.h * 0.12), areaH = r.h - strips.length * (stripH + 26);
-    const n = Math.max(1, cells.length), cols = Math.ceil(Math.sqrt(n * (r.w / Math.max(1, areaH)))), rows = Math.ceil(n / cols);
-    const cw = r.w / cols, ch = areaH / rows, items = [];
-    cells.forEach((o, i) => items.push({ o, x: r.x + cw * (i % cols), y: r.y + ch * Math.floor(i / cols), w: cw, h: ch }));
-    strips.forEach((o, i) => items.push({ o, x: r.x, y: r.y + areaH + i * (stripH + 26) + 8, w: r.w, h: stripH }));
+    const n = Math.max(1, cells.length), cols = Math.min(n, Math.ceil(Math.sqrt(n * (r.w / Math.max(1, areaH))))), rows = Math.ceil(n / cols);
+    // cap cell size so one or two outputs don't fill the whole screen, and center the grid
+    const cw = Math.min(r.w / cols, 380), ch = Math.min(areaH / rows, 330), items = [];
+    const x0 = r.x + (r.w - cw * cols) / 2, y0 = r.y + (areaH - ch * rows) / 2;
+    cells.forEach((o, i) => {
+      const row = Math.floor(i / cols), inRow = Math.min(cols, cells.length - row * cols);    // center a short last row
+      items.push({ o, x: x0 + (cols - inRow) * cw / 2 + cw * (i % cols), y: y0 + ch * row, w: cw, h: ch });
+    });
+    const sw = Math.min(r.w, 960);
+    strips.forEach((o, i) => items.push({ o, x: r.x + (r.w - sw) / 2, y: r.y + areaH + i * (stripH + 26) + 8, w: sw, h: stripH }));
     return items;
   }
 
@@ -107,7 +113,20 @@
 
   // click an output in the preview -> open its settings
   const at = (e) => hit.find(it => e.clientX >= it.x && e.clientX <= it.x + it.w && e.clientY >= it.y && e.clientY <= it.y + it.h + 16);
-  cv.addEventListener('pointermove', (e) => { const it = at(e); hover = it ? it.o.id : null; cv.style.cursor = it ? 'pointer' : 'default'; });
+  const tip = document.getElementById('tip');
+  const KIND = { fan: 'Ventilador', strip: 'Tira LED', other: 'Otro' };
+  cv.addEventListener('pointermove', (e) => {
+    const it = at(e); hover = it ? it.o.id : null; cv.style.cursor = it ? 'pointer' : 'default';
+    if (!tip) return;
+    if (!it) { tip.classList.add('hidden'); return; }
+    const o = it.o, kind = o.kind === 'fan' && o.rings > 1 ? `${o.rings} ventiladores en cadena` : KIND[o.kind] || '';
+    tip.innerHTML = `<b></b><span></span>`;
+    tip.querySelector('b').textContent = o.name;
+    tip.querySelector('span').textContent = `${kind} · ${o.colors.length} LEDs · clic para editar`;
+    tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px';
+    tip.classList.remove('hidden');
+  });
+  cv.addEventListener('pointerleave', () => tip && tip.classList.add('hidden'));
   cv.addEventListener('click', (e) => { const it = at(e); if (it && window.openOutput) window.openOutput(it.o.id); });
 
   window.PREVIEW = { set(list) { outputs = list || []; } };

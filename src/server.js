@@ -31,6 +31,7 @@ const rt = {
   identifyUntil: 0, identifyLegend: [],
   flash: { id: null, until: 0 },
   measure: null,               // { id, n, max }
+  install: { running: false, done: false, ok: null, log: '' },   // OpenRGB install via winget
 };
 const IDENTIFY_COLORS = [[255, 0, 0], [0, 255, 0], [0, 80, 255], [255, 200, 0], [255, 0, 255], [0, 255, 255], [255, 255, 255], [255, 90, 0]];
 const IDENTIFY_NAMES = ['Rojo', 'Verde', 'Azul', 'Amarillo', 'Magenta', 'Cian', 'Blanco', 'Naranja'];
@@ -165,6 +166,7 @@ const api = {
     sensors: { gpuTemp: sensors.gpuTemp, gpuUtil: sensors.gpuUtil, cpu: sensors.cpu, gpuAvailable: sensors.gpuAvailable },
     features: { music: helpers.SUPPORTED, screen: helpers.SUPPORTED, gpu: sensors.gpuAvailable !== false },
     alertActive: rt.alertActive, pomodoro: pomoView(), measure: rt.measure,
+    install: rt.install, canInstall: process.platform === 'win32', setupDone: state.setupDone,
     counts: { devices: devices.devices.length, outputs: state.outputs.filter(o => o.enabled).length },
     dataDir: config.DIR,
   }),
@@ -235,6 +237,24 @@ const api = {
     await devices.connect(state.openrgb); await devices.prepare(state.outputs);
     return { connected: devices.connected, error: devices.lastError, openrgb: devices.openrgb };
   },
+  // Installs OpenRGB with winget when the user asks for it from the welcome wizard (Windows only).
+  // winget shows the Windows admin prompt (UAC) itself; the user must accept it.
+  'POST /api/openrgb/install': async () => {
+    if (process.platform !== 'win32') throw Object.assign(new Error('La instalación automática solo está disponible en Windows'), { code: 400 });
+    if (rt.install.running) return rt.install;
+    rt.install = { running: true, done: false, ok: null, log: 'Descargando e instalando OpenRGB con winget… acepta el aviso de Windows si aparece.\n' };
+    const p = require('child_process').spawn('winget', ['install', '--id', 'OpenRGB.OpenRGB', '-e', '--accept-package-agreements', '--accept-source-agreements', '--disable-interactivity'], { windowsHide: true });
+    const add = (d) => { rt.install.log = (rt.install.log + String(d).replace(/[\r\u0008]+/g, '\n')).split('\n').filter(l => l.trim() && !/^[\s\-\\|/█▒]+$/.test(l)).slice(-12).join('\n') + '\n'; };
+    p.stdout.on('data', add); p.stderr.on('data', add);
+    p.on('error', (e) => { rt.install = { running: false, done: true, ok: false, log: rt.install.log + 'No pude ejecutar winget: ' + e.message }; });
+    p.on('exit', async (code) => {
+      rt.install.running = false; rt.install.done = true; rt.install.ok = code === 0;
+      if (code === 0) { await devices.connect(state.openrgb); await devices.prepare(state.outputs); }
+      else add(`winget terminó con código ${code}. Si el aviso de administrador expiró o lo rechazaste, inténtalo de nuevo o instala OpenRGB manualmente desde openrgb.org.`);
+    });
+    return rt.install;
+  },
+  'POST /api/setup/done': async (b) => { applyPatch({ setupDone: b.done !== false }); return { setupDone: state.setupDone }; },
   'POST /api/pomodoro': async (b) => { pomoAction(b.action); return pomoView(); },
   // ---- presets ----
   'GET /api/presets': () => presets,

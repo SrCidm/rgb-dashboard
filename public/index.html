@@ -191,9 +191,42 @@
   .chips { display: flex; gap: 6px; flex-wrap: wrap; }
   .chips button { min-height: 34px; padding: 4px 12px; border-radius: 99px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
   .chips button:hover { background: rgba(255,255,255,.14); }
+  .chips button.on { background: linear-gradient(135deg, var(--accent), var(--accent2)); border-color: transparent; }
   #measure .q { font-size: 15px; font-weight: 600; margin: 4px 0 12px; }
   .warn { padding: 12px 14px; border-radius: 16px; background: rgba(255,214,10,.1); border: 1px solid rgba(255,214,10,.3); color: var(--text2); font-size: 13.5px; }
   .warn b { color: var(--text); }
+  /* welcome wizard */
+  #wizard { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: var(--gap); background: rgba(4,5,10,.55); backdrop-filter: blur(6px); }
+  #wizard .wbox { width: min(760px, 100%); max-height: calc(100dvh - 2 * var(--gap)); display: flex; flex-direction: column; padding: 26px 28px 22px; border-radius: 32px; }
+  .wsteps { display: flex; gap: 8px; margin-bottom: 18px; }
+  .wsteps span { flex: 1; height: 5px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; position: relative; }
+  .wsteps span.on::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: inherit; }
+  .wkicker { font-size: 12px; color: var(--text3); font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
+  #wizard h1 { font-size: clamp(26px, 2.4vw, 36px); letter-spacing: -.03em; margin: 4px 0 6px; }
+  .wbody { flex: 1; overflow-y: auto; margin: 12px -6px 0; padding: 0 6px; scrollbar-width: thin; }
+  .wfoot { display: flex; align-items: center; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.08); }
+  .wfoot .spacer { flex: 1; }
+  .check { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); cursor: pointer; }
+  .check + .check { margin-top: 8px; }
+  .check input { width: 20px; height: 20px; accent-color: var(--accent); flex-shrink: 0; }
+  .check .zl { margin-left: auto; font-size: 12.5px; color: var(--text3); white-space: nowrap; }
+  .okline { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 18px; background: rgba(50,215,75,.1); border: 1px solid rgba(50,215,75,.35); font-weight: 600; }
+  .okline svg.i { color: var(--ok); }
+  pre.log { white-space: pre-wrap; font: 12px/1.5 ui-monospace, Consolas, monospace; background: rgba(0,0,0,.35); border-radius: 14px; padding: 12px; max-height: 180px; overflow: auto; color: var(--text2); margin: 12px 0 0; }
+  .wout { padding: 14px; border-radius: 20px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08); }
+  .wout + .wout { margin-top: 10px; }
+  .starters { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .starters button { min-height: 96px; border-radius: 20px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  .starters button:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.24); }
+  .starters i { width: 70%; height: 10px; border-radius: 99px; }
+  /* output order + preview tooltip */
+  .order-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+  .order-item + .order-item { margin-top: 8px; }
+  .order-item .grip { cursor: grab; touch-action: none; }
+  .order-item .n { width: 22px; text-align: center; color: var(--text3); font-weight: 700; font-size: 13px; }
+  .order-item.drop-target { border-color: color-mix(in srgb, var(--led) 80%, white 10%); }
+  #tip { position: fixed; z-index: 30; pointer-events: none; padding: 8px 12px; border-radius: 14px; font-size: 13px; transform: translate(-50%, calc(-100% - 14px)); white-space: nowrap; transition: opacity var(--t-fast); }
+  #tip b { display: block; font-size: 14px; }
   code { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; background: rgba(255,255,255,.08); padding: 2px 6px; border-radius: 6px; }
 
   .toast { position: fixed; left: calc((100vw - var(--panel-w) - var(--gap)) / 2); top: calc(var(--top) + 4px); z-index: 60; padding: 12px 20px; border-radius: 99px; font-weight: 600; display: flex; gap: 10px; align-items: center; transform: translate(-50%, -20px) scale(.9); opacity: 0; transition: transform 480ms var(--spring), opacity var(--t-fast); pointer-events: none; }
@@ -396,7 +429,13 @@
         <div id="orgbHelp" class="hidden" style="margin-top:12px">
           <div class="warn">RGB Dashboard usa <b>OpenRGB</b> (gratis) para hablar con tu hardware. Instálalo desde <b>openrgb.org</b> o con <code>winget install OpenRGB.OpenRGB</code>, ábrelo una vez y vuelve aquí.</div>
         </div>
-        <div class="acts" style="margin-top:12px"><button class="btn sm" id="rescan"><svg class="i"><use href="#i-search"/></svg>Volver a buscar</button></div>
+        <div class="acts" style="margin-top:12px"><button class="btn sm" id="rescan"><svg class="i"><use href="#i-search"/></svg>Volver a buscar</button><button class="btn sm" id="rerunWizard"><svg class="i"><use href="#i-play"/></svg>Asistente de configuración</button></div>
+      </section>
+
+      <section class="pcard" id="orderCard">
+        <h2><span class="ico"><svg class="i"><use href="#i-sequence"/></svg></span>Orden de las salidas</h2>
+        <p class="hint" style="margin-top:0">Arrastra para cambiar el orden: define cómo se ven en la vista previa y el recorrido de efectos como Cometa, Venezuela o Navidad.</p>
+        <div id="outOrder" style="margin-top:10px"></div>
       </section>
 
       <section class="pcard">
@@ -441,6 +480,24 @@
 </aside>
 
 <div class="toast glass" id="toast" role="status" aria-live="polite"></div>
+<div class="glass hidden" id="tip" role="tooltip"></div>
+
+<!-- ===== WELCOME WIZARD (first run) ===== -->
+<div id="wizard" class="hidden" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+  <div class="wbox glass">
+    <div class="wsteps" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div class="wkicker" id="wKicker"></div>
+    <h1 id="wTitle"></h1>
+    <p class="hint" id="wLead" style="margin:0"></p>
+    <div class="wbody" id="wBody"></div>
+    <div class="wfoot">
+      <button class="btn ghost" id="wSkip">Saltar asistente</button>
+      <div class="spacer"></div>
+      <button class="btn" id="wBack">Atrás</button>
+      <button class="btn primary" id="wNext">Siguiente</button>
+    </div>
+  </div>
+</div>
 
 <script>
 const GROUPS = [
@@ -644,8 +701,27 @@ function renderDevices() {
         <div class="zone-h"><div class="zn">${esc(z.name)}</div><span class="zl">${z.resizable ? 'ajustable' : z.leds + ' LEDs'}</span>
           ${o ? `<input type="checkbox" class="switch" data-f="enabled" data-id="${o.id}" ${o.enabled ? 'checked' : ''} aria-label="Usar ${esc(z.name)}">` : `<button class="btn sm" data-act="use">${ico('plus')}Usar</button>`}</div>
         ${o && o.enabled ? outputEditor(o, z) : ''}</div>`; }).join('')}</div>`).join('');
-  syncRanges();
+  syncRanges(); renderOrder();
 }
+const KIND_NAME = Object.fromEntries(KINDS.map(([v, t]) => [v, t]));
+function renderOrder() {
+  const outs = enabledOutputs();
+  $('orderCard').classList.toggle('hidden', outs.length < 2);
+  $('outOrder').innerHTML = outs.map((o, i) => `<div class="order-item" data-id="${o.id}">
+    <button class="btn ic ghost grip" aria-label="Arrastrar ${esc(o.name)}">${ico('grip')}</button><span class="n">${i + 1}</span>
+    <span class="name" style="flex:1;font-weight:550">${esc(o.name)}</span><span class="hint" style="margin:0">${esc(KIND_NAME[o.kind] || '')}</span>
+    <div class="icons"><button class="btn ic ghost" data-mv="-1" aria-label="Subir ${esc(o.name)}" ${i === 0 ? 'disabled' : ''}>${ico('up')}</button><button class="btn ic ghost" data-mv="1" aria-label="Bajar ${esc(o.name)}" ${i === outs.length - 1 ? 'disabled' : ''}>${ico('down')}</button></div>
+  </div>`).join('');
+  emit('rgb:order');
+}
+async function saveOrder(ids) { await post('/api/outputs/order', { ids }); state = await api('/api/state'); renderOrder(); renderOutColors(); renderVzla(); }
+window.saveOutputOrder = saveOrder;
+$('outOrder').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-mv]'); if (!b) return;
+  const ids = enabledOutputs().map(o => o.id), i = ids.indexOf(b.closest('.order-item').dataset.id), j = i + +b.dataset.mv;
+  if (j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]]; saveOrder(ids);
+});
 async function editField(id, f, v) {
   const o = state.outputs.find(x => x.id === id); if (!o) return;
   const body = { id };
@@ -699,8 +775,125 @@ document.querySelector('#measure').addEventListener('click', (e) => {
   if (d) setN(M.n + +d);
   if (p) { setN(+p); M.lo = M.hi = M.n; M.done = true; $('mResult').textContent = M.n; $('mAsk').classList.add('hidden'); $('mDone').classList.remove('hidden'); $('mQ').textContent = ''; }
 });
-$('mSave').onclick = async () => { await post('/api/measure', { id: M.id, action: 'finish', n: M.n }); toast('check', `${M.n} LEDs guardados`); M = null; $('measure').classList.add('hidden'); loadDevices(); };
-$('mCancel').onclick = async () => { await post('/api/measure', { id: M.id, action: 'cancel' }); M = null; $('measure').classList.add('hidden'); };
+$('mSave').onclick = async () => { await post('/api/measure', { id: M.id, action: 'finish', n: M.n }); toast('check', `${M.n} LEDs guardados`); M = null; $('measure').classList.add('hidden'); await loadDevices(); afterMeasure(); };
+$('mCancel').onclick = async () => { await post('/api/measure', { id: M.id, action: 'cancel' }); M = null; $('measure').classList.add('hidden'); afterMeasure(); };
+
+// ---------- welcome wizard (first run) ----------
+const W = { step: 0 };
+const PERIPHERALS = ['Teclado', 'Mouse', 'Mousepad', 'Audífonos', 'Soporte de audífonos', 'Control', 'Micrófono', 'Teclado numérico'];
+const STEPS = [
+  ['Paso 1 de 4', 'Conectemos con OpenRGB', 'RGB Dashboard habla con tu hardware a través de OpenRGB, un programa gratuito y de código abierto que soporta cientos de placas, memorias, tarjetas gráficas y controladores.'],
+  ['Paso 2 de 4', 'Esto encontré en tu PC', 'Marca lo que quieres controlar desde aquí. Lo que no marques seguirá con su propio efecto.'],
+  ['Paso 3 de 4', 'Ponle nombre a cada salida', 'Dime qué es cada una y cuántos LEDs tiene. Las memorias y tarjetas gráficas lo informan solas; en los conectores ARGB hay que medirlo (son unas pocas preguntas).'],
+  ['Paso 4 de 4', '¡Listo! Elige cómo empezar', 'Puedes cambiarlo cuando quieras desde Efectos.'],
+];
+const measureHome = { parent: $('measure').parentNode, next: $('measure').nextSibling };
+function restoreMeasure() { measureHome.parent.insertBefore($('measure'), measureHome.next); }
+function afterMeasure() { if (!$('wizard').classList.contains('hidden')) { restoreMeasure(); renderWizard(); } }
+function openWizard() { W.step = status && status.connected ? 1 : 0; $('wizard').classList.remove('hidden'); renderWizard(); emit('rgb:wizard'); }
+function closeWizard() { post('/api/setup/done', { done: true }); $('wizard').classList.add('hidden'); restoreMeasure(); updateEmpty(); }
+$('wSkip').onclick = closeWizard;
+$('rerunWizard').onclick = openWizard;
+$('wBack').onclick = () => { W.step = Math.max(0, W.step - 1); renderWizard(); };
+$('wNext').onclick = async () => {
+  if (W.step === 1) await applyWizardSelection();
+  if (W.step === 2) {
+    const missing = enabledOutputs().filter(o => { const z = zoneOf(o); return z && z.resizable && !o.leds; });
+    if (missing.length && !confirm(`${missing.map(o => o.name).join(', ')} todavía no tiene cantidad de LEDs y no se iluminará. ¿Seguir de todas formas?`)) return;
+  }
+  W.step = Math.min(3, W.step + 1); renderWizard();
+};
+const zoneOf = (o) => { const d = devices.find(x => x.key === o.deviceKey); return d && d.zones[o.zone]; };
+async function renderWizard() {
+  const [k, t, l] = STEPS[W.step];
+  document.querySelectorAll('.wsteps span').forEach((e, i) => e.classList.toggle('on', i <= W.step));
+  $('wKicker').textContent = k; $('wTitle').textContent = t; $('wLead').textContent = l;
+  $('wBack').classList.toggle('hidden', W.step === 0); $('wNext').classList.toggle('hidden', W.step === 3);
+  const b = $('wBody');
+  if (W.step === 0) {
+    b.innerHTML = `<div id="w0state" style="margin-top:6px"></div>
+      <div id="w0help" style="margin-top:12px">
+        ${status && status.canInstall ? `<div class="acts"><button class="btn primary" id="wInstall">${ico('plus')}Instalar OpenRGB automáticamente</button></div>
+        <p class="hint">Usa <code>winget</code> de Microsoft. Windows te pedirá permiso de administrador: acéptalo. OpenRGB también instala <b>PawnIO</b>, un driver que necesita para algunas memorias y placas.</p>` : ''}
+        <div class="acts" style="margin-top:12px"><button class="btn" id="wRescan">${ico('search')}Ya lo tengo · buscar de nuevo</button></div>
+        <h4>¿Lo tienes en otra carpeta?</h4>
+        <div class="row"><input type="text" id="wPath" placeholder="C:\\...\\OpenRGB.exe" aria-label="Ruta de OpenRGB"><button class="btn sm" id="wPathSave">Usar esta ruta</button></div>
+        <pre class="log hidden" id="wLog"></pre>
+      </div>`;
+    if ($('wInstall')) $('wInstall').onclick = async () => { $('wInstall').disabled = true; try { await post('/api/openrgb/install', {}); } catch (e) { toast('alert', e.message); } updateW0(); };
+    $('wRescan').onclick = async () => { $('wRescan').disabled = true; try { await post('/api/rescan', {}); } catch {} await pollStatus(); $('wRescan').disabled = false; };
+    $('wPathSave').onclick = async () => { const r = await post('/api/openrgb', { path: $('wPath').value.trim() }); toast(r.connected ? 'check' : 'alert', r.connected ? 'Conectado' : (r.error || 'Sin conexión')); pollStatus(); };
+    updateW0();
+  }
+  if (W.step === 1) {
+    await loadDevices();
+    const used = (d, z) => state.outputs.find(o => o.deviceKey === d.key && o.zone === z.index);
+    b.innerHTML = `<div class="acts" style="margin:6px 0 12px"><button class="btn sm" id="wIdentify">${ico('bulb')}Identificar conectores por color</button></div><div class="legend hidden" id="wLegend" style="margin-bottom:12px"></div>` +
+      (devices.length ? devices.map(d => `<h4>${esc(d.type)} · ${esc(d.name)}</h4>` + d.zones.map(z => {
+        // first setup: suggest everything except peripherals; re-run: keep what the user already chose
+        const o = used(d, z), on = o ? o.enabled : (!state.setupDone && !PERIPHERALS.includes(d.type));
+        return `<label class="check"><input type="checkbox" data-dev="${esc(d.key)}" data-zone="${z.index}" ${on ? 'checked' : ''}><span>${esc(z.name)}</span><span class="zl">${z.resizable ? 'conector ARGB · hay que medir' : z.leds + ' LEDs'}</span></label>`;
+      }).join('')).join('') : '<div class="warn">OpenRGB no reporta dispositivos. Ábrelo y revisa que detecte tu hardware (a veces necesita ejecutarse como administrador la primera vez).</div>');
+    $('wIdentify').onclick = async () => {
+      const r = await post('/api/identify', { seconds: 25 });
+      const css = { Rojo: '#ff3030', Verde: '#30ff60', Azul: '#3070ff', Amarillo: '#ffd000', Magenta: '#ff40ff', Cian: '#30ffff', Blanco: '#fff', Naranja: '#ff7a00' };
+      $('wLegend').classList.remove('hidden');
+      $('wLegend').innerHTML = (r.legend || []).map(x => `<span><i style="background:${css[x.color]};color:${css[x.color]}"></i><b style="color:var(--text)">${esc(x.color)}</b> → ${esc(x.zoneName)}</span>`).join('') || '<span>No hay conectores ARGB para identificar.</span>';
+    };
+  }
+  if (W.step === 2) {
+    await loadDevices();
+    const outs = enabledOutputs();
+    b.innerHTML = outs.length ? outs.map(o => { const z = zoneOf(o) || {};
+      return `<div class="wout" data-id="${o.id}">
+        <div class="row" style="margin-top:0"><label>Nombre</label><input type="text" data-f="name" value="${esc(o.name)}" aria-label="Nombre"></div>
+        <div class="row"><label>Tipo</label><select data-f="kind">${KINDS.map(([v, tt]) => `<option value="${v}" ${v === o.kind ? 'selected' : ''}>${tt}</option>`).join('')}</select>
+          ${o.kind === 'fan' ? `<label style="width:auto">En cadena</label><input type="number" min="1" max="12" data-f="rings" value="${o.rings}" aria-label="Ventiladores en cadena">` : ''}</div>
+        <div class="row"><label>LEDs</label>${z.resizable ? `<input type="number" min="0" max="${z.max}" data-f="leds" value="${o.leds}" aria-label="LEDs"><button class="btn sm" data-act="measure">${ico('ruler')}Medir</button><button class="btn sm" data-act="flash">${ico('bulb')}Destellar</button>` : `<span class="hint" style="margin:0">${z.leds ?? o.leds} (automático)</span>`}</div>
+        ${z.resizable ? `<div class="chips">${PICKS.map(p => `<button data-pick="${p}" class="${p === o.leds ? 'on' : ''}">${p}</button>`).join('')}</div>` : ''}
+      </div>`; }).join('') : '<div class="warn">No marcaste nada para controlar. Vuelve atrás y marca al menos una zona.</div>';
+  }
+  if (W.step === 3) {
+    const S = [['rainbow', 'Arcoíris', 'linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f)'], ['wave', 'Ola de colores', 'linear-gradient(90deg,#ff0040,#7a00ff,#00c8ff)'],
+      ['breathing', 'Respiración', '#0077ff'], ['static', 'Blanco fijo', '#ffffff'], ['fire', 'Fuego', 'linear-gradient(90deg,#a00000,#ff3000,#ffd040)'], ['venezuela', 'Venezuela', 'linear-gradient(90deg,#ffcc00 0 33%,#0038a8 33% 66%,#cf142b 66%)']];
+    b.innerHTML = `<div class="starters" style="margin-top:8px">${S.map(([m, n, g]) => `<button data-start="${m}">${ico(m)}${n}<i style="background:${g}"></i></button>`).join('')}</div>`;
+  }
+}
+$('wBody').addEventListener('click', async (e) => {
+  const st = e.target.closest('[data-start]');
+  if (st) { const m = st.dataset.start; patch(m === 'static' ? { mode: m, color: '#ffffff' } : m === 'breathing' ? { mode: m, color: '#0077ff' } : { mode: m }, true); group = Math.max(0, GROUPS.findIndex(g => g[2].some(x => x[0] === m))); renderAll(); closeWizard(); emit('rgb:mode'); toast(m, '¡Todo listo!'); return; }
+  const card = e.target.closest('.wout'); if (!card) return;
+  const id = card.dataset.id, pick = e.target.closest('[data-pick]'), act = e.target.closest('[data-act]');
+  if (pick) { await saveOutput({ id, leds: +pick.dataset.pick }); renderWizard(); }
+  if (act && act.dataset.act === 'flash') { await post('/api/flash', { id, seconds: 3 }); toast('bulb', 'Mira cuál parpadea en blanco'); }
+  if (act && act.dataset.act === 'measure') { $('wBody').prepend($('measure')); await startMeasure(id); }
+});
+$('wBody').addEventListener('change', async (e) => {
+  const f = e.target.dataset.f, card = e.target.closest('.wout'); if (!f || !card) return;
+  await saveOutput({ id: card.dataset.id, [f]: e.target.type === 'number' ? +e.target.value : e.target.value });
+  if (f === 'kind' || f === 'leds') renderWizard();
+});
+async function applyWizardSelection() {
+  for (const cb of document.querySelectorAll('#wBody input[type=checkbox][data-dev]')) {
+    const d = devices.find(x => x.key === cb.dataset.dev), z = d && d.zones[+cb.dataset.zone]; if (!z) continue;
+    const o = state.outputs.find(x => x.deviceKey === d.key && x.zone === z.index);
+    // identical devices (e.g. two RAM sticks) get a number so they can be told apart
+    const twins = devices.filter(x => x.name === d.name), num = twins.length > 1 ? ` ${twins.indexOf(d) + 1}` : '';
+    if (cb.checked && (!o || !o.enabled)) await saveOutput(o ? { id: o.id, enabled: true } : { deviceKey: d.key, zone: z.index, enabled: true, name: z.resizable ? z.name.replace('Addressable RGB ', 'ARGB ') : (d.zones.length > 1 ? `${d.name}${num} · ${z.name}` : d.name + num) });
+    if (!cb.checked && o && o.enabled) await saveOutput({ id: o.id, enabled: false });
+  }
+  await loadDevices();
+}
+function updateW0() {
+  if ($('wizard').classList.contains('hidden') || W.step !== 0 || !$('w0state')) return;
+  const ok = status && status.connected, ins = (status && status.install) || {};
+  $('w0state').innerHTML = ok ? `<div class="okline">${ico('check')}OpenRGB conectado · ${status.counts.devices} dispositivo(s) encontrados</div>`
+    : `<div class="warn">${ins.running ? '⏳ Instalando OpenRGB…' : `No encuentro OpenRGB funcionando. ${esc((status && status.error) || '')}`}</div>`;
+  $('w0help').classList.toggle('hidden', !!ok);
+  $('wNext').disabled = !ok;
+  if (ins.log) { $('wLog').classList.remove('hidden'); $('wLog').textContent = ins.log; }
+  if ($('wInstall')) $('wInstall').disabled = !!ins.running;
+}
 
 // ---------- identify / openrgb ----------
 let identT = null;
@@ -749,7 +942,12 @@ async function pollStatus() {
     $('pomoTime').textContent = mmss(p.remaining); $('pomoPhase').textContent = (p.phase === 'work' ? 'Concentración' : 'Descanso') + (p.running ? '' : ' · pausa');
     if (wasRunning !== p.running) { $('pomoToggle').innerHTML = ico(p.running ? 'pause' : 'play') + `<span>${p.running ? 'Pausar' : 'Iniciar'}</span>`; wasRunning = p.running; }
     $('pomoRing').style.setProperty('--rp', (p.remaining / p.total * 100).toFixed(2)); $('pomoRing').style.setProperty('--rc', p.phase === 'work' ? '#ff453a' : '#32d74b');
-    if (status.connected && firstDevices) { firstDevices = false; await loadDevices(); if (!enabledOutputs().length) setTab('devices'); }
+    if (firstDevices) {
+      firstDevices = false;
+      if (status.connected) await loadDevices();
+      if (!status.setupDone) openWizard(); else if (!enabledOutputs().length) setTab('devices');
+    }
+    updateW0();
   } catch { $('status').classList.remove('ok'); $('status').querySelector('span').textContent = 'Servidor detenido'; }
 }
 

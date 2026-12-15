@@ -6,13 +6,14 @@ Controla las luces RGB de **cualquier PC** desde un panel web local, moderno y a
 
 ## ✨ Qué hace
 
+- **Asistente de bienvenida** paso a paso: conecta (o instala) OpenRGB, te muestra lo que encontró, eliges qué controlar, le pones nombre y LEDs a cada cosa y eliges un efecto para empezar.
 - **Detecta tu hardware** automáticamente (todo lo que OpenRGB reconozca) y te deja elegir qué controlar, con nombres tuyos ("Ventilador frontal", "Tira del escritorio"…).
 - **Mide cuántos LEDs** tiene cada ventilador o tira ARGB con un asistente de preguntas sí/no (≈7 preguntas). *Ningún programa puede detectarlo solo: la señal ARGB va en una sola dirección.*
 - **Identificar conectores**: enciende cada conector de un color distinto para saber qué hay en cada uno.
 - **20+ efectos**: estático, secuencias, respiración, ola, arcoíris, cometa, latido, fuego, estrellas, Navidad, Venezuela, Vinotinto, por salida…
 - **Efectos inteligentes**: temperatura (GPU/CPU), **música** (reacciona a lo que suena), **pantalla** (toma el color de tu monitor), **Pomodoro**.
 - **Efecto propio por salida**, combinaciones guardadas (arrastrables), **horarios** (apagar a las 23:00…) y **alerta de calor** de la GPU.
-- Vista previa en vivo de tus salidas y un fondo que se tiñe con los colores de tus LEDs.
+- Vista previa en vivo de tus salidas (anillos, tiras, bloques; clic para editarlas), reordenables arrastrando, y un fondo que se tiñe con los colores de tus LEDs.
 
 ## 📋 Requisitos
 
@@ -29,7 +30,7 @@ npm install
 npm start
 ```
 
-Abre **http://localhost:7777**. La primera vez te lleva a **Dispositivos**: toca **Usar** en cada zona, ponle nombre y mide sus LEDs.
+Abre **http://localhost:7777**. La primera vez se abre el **asistente de bienvenida**; si no tienes OpenRGB, en Windows puede instalarlo por ti con `winget` (Windows pedirá permiso de administrador). Puedes volver a ejecutarlo desde **Dispositivos → Asistente de configuración**.
 
 **Accesos directos (Windows):**
 

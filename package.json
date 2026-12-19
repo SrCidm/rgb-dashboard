@@ -1,11 +1,13 @@
 {
   "name": "rgb-dashboard",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Control the RGB lighting of any PC from a beautiful local web dashboard, powered by OpenRGB.",
   "license": "MIT",
   "private": true,
   "main": "src/server.js",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "start": "node src/server.js",
     "sim": "node sim/openrgb-sim.js",
@@ -14,7 +16,15 @@
     "build": "node tools/build.js",
     "screenshots": "node tools/screenshots.js"
   },
-  "keywords": ["rgb", "argb", "openrgb", "dashboard", "led", "aura", "fans"],
+  "keywords": [
+    "rgb",
+    "argb",
+    "openrgb",
+    "dashboard",
+    "led",
+    "aura",
+    "fans"
+  ],
   "dependencies": {
     "gsap": "^3.15.1"
   }

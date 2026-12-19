@@ -10,7 +10,7 @@
     "start": "node src/server.js",
     "sim": "node sim/openrgb-sim.js",
     "dev": "node tools/dev.js",
-    "test": "node --test \"test/*.test.js\"",
+    "test": "node tools/run-tests.js",
     "build": "node tools/build.js",
     "screenshots": "node tools/screenshots.js"
   },

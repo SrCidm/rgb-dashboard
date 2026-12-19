@@ -67,7 +67,8 @@
 
   #panel { position: fixed; z-index: 10; top: var(--top); right: var(--gap); bottom: var(--gap); width: var(--panel-w); display: flex; flex-direction: column; padding: 12px; }
   #panelBody { flex: 1; overflow-y: auto; overflow-x: hidden; margin: 12px -6px 0; padding: 0 6px 6px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent; overscroll-behavior: contain; }
-  .tab { display: grid; gap: 12px; }
+  .tab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .pcard, .dev, .zone, .oedit .row, .order-item { min-width: 0; }
   .pcard { position: relative; padding: 18px; border-radius: 22px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08); }
   .pcard h2 { font-size: 16px; font-weight: 650; margin: 0 0 14px; display: flex; align-items: center; gap: 10px; }
   .pcard h2 .ico { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1); }
@@ -507,6 +508,7 @@ const GROUPS = [
 ];
 const MODES = Object.fromEntries(GROUPS.flatMap(([g, , ms]) => ms.map(([id, n]) => [id, { n, g }])));
 const OWN_MODES = ['static', 'breathing', 'rainbow', 'wave', 'comet', 'heartbeat', 'fire', 'stars', 'sequence', 'christmas', 'venezuela', 'vinotinto', 'temperature', 'off'];
+const ledsTxt = (n) => n + (n === 1 ? ' LED' : ' LEDs');
 const KINDS = [['fan', 'Ventilador(es)'], ['strip', 'Tira LED'], ['other', 'Otro (RAM, GPU, logo…)']];
 const PICKS = [6, 8, 9, 12, 16, 18, 20, 24, 30, 32, 36, 40, 48, 60];
 const SWATCHES = ['#ff0000','#ff5000','#ff7800','#ffee00','#7dff00','#00ff66','#00ffd5','#00a2ff','#0030ff','#7a00ff','#d000ff','#ff2d87','#ffffff'];
@@ -698,18 +700,18 @@ function renderDevices() {
   $('devList').innerHTML = devices.map(d => `<div class="dev"><div class="dev-h">${ico('chip')}<div><b>${esc(d.name)}</b><div class="tag">${esc(d.type)}${d.vendor ? ' · ' + esc(d.vendor) : ''}</div></div></div>
     ${d.zones.map(z => { const o = state.outputs.find(x => x.id === z.output);
       return `<div class="zone ${o && o.enabled ? 'used' : ''}" data-dev="${esc(d.key)}" data-zone="${z.index}" ${o ? `id="z-${o.id}"` : ''}>
-        <div class="zone-h"><div class="zn">${esc(z.name)}</div><span class="zl">${z.resizable ? 'ajustable' : z.leds + ' LEDs'}</span>
+        <div class="zone-h"><div class="zn">${esc(z.name)}</div><span class="zl">${z.resizable ? 'ajustable' : ledsTxt(z.leds)}</span>
           ${o ? `<input type="checkbox" class="switch" data-f="enabled" data-id="${o.id}" ${o.enabled ? 'checked' : ''} aria-label="Usar ${esc(z.name)}">` : `<button class="btn sm" data-act="use">${ico('plus')}Usar</button>`}</div>
         ${o && o.enabled ? outputEditor(o, z) : ''}</div>`; }).join('')}</div>`).join('');
   syncRanges(); renderOrder();
 }
-const KIND_NAME = Object.fromEntries(KINDS.map(([v, t]) => [v, t]));
+const KIND_SHORT = { fan: 'Ventilador', strip: 'Tira', other: 'Otro' };
 function renderOrder() {
   const outs = enabledOutputs();
   $('orderCard').classList.toggle('hidden', outs.length < 2);
   $('outOrder').innerHTML = outs.map((o, i) => `<div class="order-item" data-id="${o.id}">
     <button class="btn ic ghost grip" aria-label="Arrastrar ${esc(o.name)}">${ico('grip')}</button><span class="n">${i + 1}</span>
-    <span class="name" style="flex:1;font-weight:550">${esc(o.name)}</span><span class="hint" style="margin:0">${esc(KIND_NAME[o.kind] || '')}</span>
+    <span class="name" style="flex:1;min-width:0;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.name)}</span><span class="hint" style="margin:0;white-space:nowrap">${esc(KIND_SHORT[o.kind] || '')}</span>
     <div class="icons"><button class="btn ic ghost" data-mv="-1" aria-label="Subir ${esc(o.name)}" ${i === 0 ? 'disabled' : ''}>${ico('up')}</button><button class="btn ic ghost" data-mv="1" aria-label="Bajar ${esc(o.name)}" ${i === outs.length - 1 ? 'disabled' : ''}>${ico('down')}</button></div>
   </div>`).join('');
   emit('rgb:order');
@@ -832,7 +834,7 @@ async function renderWizard() {
       (devices.length ? devices.map(d => `<h4>${esc(d.type)} · ${esc(d.name)}</h4>` + d.zones.map(z => {
         // first setup: suggest everything except peripherals; re-run: keep what the user already chose
         const o = used(d, z), on = o ? o.enabled : (!state.setupDone && !PERIPHERALS.includes(d.type));
-        return `<label class="check"><input type="checkbox" data-dev="${esc(d.key)}" data-zone="${z.index}" ${on ? 'checked' : ''}><span>${esc(z.name)}</span><span class="zl">${z.resizable ? 'conector ARGB · hay que medir' : z.leds + ' LEDs'}</span></label>`;
+        return `<label class="check"><input type="checkbox" data-dev="${esc(d.key)}" data-zone="${z.index}" ${on ? 'checked' : ''}><span>${esc(z.name)}</span><span class="zl">${z.resizable ? 'conector ARGB · hay que medir' : ledsTxt(z.leds)}</span></label>`;
       }).join('')).join('') : '<div class="warn">OpenRGB no reporta dispositivos. Ábrelo y revisa que detecte tu hardware (a veces necesita ejecutarse como administrador la primera vez).</div>');
     $('wIdentify').onclick = async () => {
       const r = await post('/api/identify', { seconds: 25 });
@@ -966,7 +968,9 @@ setInterval(async () => {
 (async () => {
   state = await api('/api/state');
   group = Math.max(0, GROUPS.findIndex(g => g[2].some(m => m[0] === state.mode)));
-  await loadPresets(); renderAll(); setTab('effects');
+  await loadPresets(); renderAll();
+  const hashTab = location.hash.slice(1);                        // e.g. /#devices opens that tab directly
+  setTab(['effects', 'presets', 'auto', 'devices'].includes(hashTab) ? hashTab : 'effects');
   pollStatus(); setInterval(pollStatus, 1000);
 })();
 </script>

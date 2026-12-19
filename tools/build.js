@@ -18,7 +18,7 @@ const zip = path.join(dist, `RGB-Dashboard-${pkg.version}-win-x64-portable.zip`)
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(app, { recursive: true });
 
-const DEV_ONLY = new Set(['dev.js', 'build.js', 'screenshots.js']);
+const DEV_ONLY = new Set(['dev.js', 'build.js', 'screenshots.js', 'run-tests.js']);
 const copy = (rel, filter) => fs.cpSync(path.join(root, rel), path.join(app, rel), { recursive: true, filter: filter || (() => true) });
 copy('src'); copy('public'); copy('assets');
 copy('tools', (src) => !DEV_ONLY.has(path.basename(src)));

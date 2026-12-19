@@ -1,5 +1,9 @@
 # RGB Dashboard
 
+[![CI](https://github.com/SrCidm/rgb-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/SrCidm/rgb-dashboard/actions/workflows/ci.yml)
+
+![RGB Dashboard](docs/screenshots/dashboard.png)
+
 Controla las luces RGB de **cualquier PC** desde un panel web local, moderno y animado: ventiladores, tiras LED, RAM, GPU, placa madre… Funciona sobre **[OpenRGB](https://openrgb.org)**, así que soporta cientos de dispositivos de ASUS, MSI, Gigabyte, ASRock, Corsair, NZXT, Lian Li, Kingston y más.
 
 > 🇬🇧 *English summary at the end.*
@@ -15,16 +19,29 @@ Controla las luces RGB de **cualquier PC** desde un panel web local, moderno y a
 - **Efecto propio por salida**, combinaciones guardadas (arrastrables), **horarios** (apagar a las 23:00…) y **alerta de calor** de la GPU.
 - Vista previa en vivo de tus salidas (anillos, tiras, bloques; clic para editarlas), reordenables arrastrando, y un fondo que se tiñe con los colores de tus LEDs.
 
-## 📋 Requisitos
+| Asistente de bienvenida | Dispositivos y salidas | Efecto Venezuela |
+|---|---|---|
+| ![Asistente](docs/screenshots/wizard.png) | ![Dispositivos](docs/screenshots/devices.png) | ![Venezuela](docs/screenshots/venezuela.png) |
 
-- **Windows 10/11** (Linux funciona para lo básico; Música y Pantalla son solo Windows).
-- **[Node.js 18+](https://nodejs.org)**.
-- **[OpenRGB](https://openrgb.org)** instalado (gratis). En Windows: `winget install OpenRGB.OpenRGB`. Ábrelo una vez y revisa que detecte tu hardware.
+## 🚀 Instalación (Windows)
 
-## 🚀 Instalación
+Descarga la última versión desde **[Releases](https://github.com/SrCidm/rgb-dashboard/releases)**:
+
+- **`RGB-Dashboard-x.y.z-setup.exe`** — instalador. No pide permisos de administrador, crea accesos directos y (opcional) aplica tus luces al iniciar Windows. Incluye su propio Node.js.
+- **`RGB-Dashboard-x.y.z-win-x64-portable.zip`** — versión portable: descomprime y abre **Abrir RGB Dashboard.vbs**.
+
+> ⚠️ El instalador aún no está firmado digitalmente, así que **Windows SmartScreen** puede mostrar "Windows protegió su PC". Toca **Más información → Ejecutar de todas formas**. Si prefieres, revisa el código o usa la versión desde el código fuente.
+
+Necesitas **[OpenRGB](https://openrgb.org)** (gratis). Si no lo tienes, el asistente de bienvenida puede instalarlo por ti.
+
+Tu configuración se guarda en `%APPDATA%\RGB Dashboard` y se conserva si desinstalas.
+
+## 🧑‍💻 Desde el código fuente
+
+Requisitos: **[Node.js 18+](https://nodejs.org)** y **OpenRGB** (`winget install OpenRGB.OpenRGB`). Linux funciona para lo básico; Música y Pantalla son solo Windows.
 
 ```powershell
-git clone https://github.com/<tu-usuario>/rgb-dashboard.git
+git clone https://github.com/SrCidm/rgb-dashboard.git
 cd rgb-dashboard
 npm install
 npm start
@@ -49,9 +66,13 @@ Crea un ícono en el escritorio y en el menú Inicio; con `-Startup` las luces s
 ## 🧪 Desarrollo (sin hardware)
 
 ```powershell
-npm run dev    # simulador de OpenRGB + dashboard en http://localhost:7788 (datos en ./data)
-npm test       # pruebas del motor y de punta a punta contra el simulador
+npm run dev          # simulador de OpenRGB + dashboard en http://localhost:7788 (datos en ./data)
+npm test             # pruebas del motor y de punta a punta contra el simulador
+npm run screenshots  # regenera las capturas de docs/ con el simulador y Chrome sin ventana
+npm run build        # paquete portable de Windows con Node incluido (dist/)
 ```
+
+**Publicar una versión:** sube un tag (`git tag v0.2.0 && git push --tags`). GitHub Actions corre las pruebas, arma el ZIP portable y el instalador (Inno Setup, `installer/rgb-dashboard.iss`) y los adjunta a la Release.
 
 El simulador (`sim/openrgb-sim.js`) imita el protocolo SDK de OpenRGB con una placa de 3 conectores ARGB, 2 RAM y una GPU.
 

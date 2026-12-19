@@ -20,11 +20,13 @@ class DeviceManager {
     this.lastError = '';
     this.openrgb = { running: false, reason: '', exe: null };
     this.needsRescan = false;
+    this.scanned = false;
     this.lastSent = new Map();    // deviceIndex -> key of last frame sent
     this.lastSendAt = new Map();
   }
 
-  get connected() { return !!this.client && !this.client.closed; }
+  // "connected" only once the device list has been read, so nobody sees an empty list mid-connect
+  get connected() { return !!this.client && !this.client.closed && this.scanned; }
   byKey(key) { return this.devices.find(d => d.key === key) || null; }
 
   async connect(cfg) {
@@ -36,6 +38,7 @@ class DeviceManager {
         'not-running': 'OpenRGB no está corriendo con el servidor SDK activado.',
         'no-response': 'Inicié OpenRGB pero su servidor SDK no respondió.',
       }[this.openrgb.reason] || 'No se pudo conectar con OpenRGB.');
+      this.scanned = false;
       const c = new OpenRGB(cfg.host, cfg.port);
       await c.connect('RGB Dashboard');
       c.onDeviceListUpdated = () => { this.needsRescan = true; };
@@ -63,6 +66,7 @@ class DeviceManager {
     }
     this.devices = list;
     this.needsRescan = false;
+    this.scanned = true;
     this.lastSent.clear();
     return list;
   }
